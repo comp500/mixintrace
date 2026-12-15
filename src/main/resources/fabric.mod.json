@@ -20,7 +20,8 @@
 		"mixintrace.mixins.json"
 	],
 	"depends": {
-		"fabricloader": ">=0.12.0",
-		"minecraft": "*"
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
+		"java": ">=25"
 	}
 }
