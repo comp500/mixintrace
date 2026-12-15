@@ -12,15 +12,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MixinCrashReport {
 	@Shadow private StackTraceElement[] uncategorizedStackTrace;
 
-	@Inject(method = "getDetails(Ljava/lang/StringBuilder;)V", at = @At(value = "FIELD", target = "Lnet/minecraft/CrashReport;details:Ljava/util/List;"))
+	// getDetails reads the details field three times: isEmpty() and get(0) when it fills in the head stack trace,
+	// then the loop over the categories. Ordinal 2 is the loop, right after the head section.
+	@Inject(method = "getDetails(Ljava/lang/StringBuilder;)V", at = @At(value = "FIELD", target = "Lnet/minecraft/CrashReport;details:Ljava/util/List;", ordinal = 2))
 	private void mixintrace_addTrace(StringBuilder crashReportBuilder, CallbackInfo ci) {
 		int trailingNewlineCount = 0;
 		// Remove trailing \n
-		if (crashReportBuilder.charAt(crashReportBuilder.length() - 1) == '\n') {
+		if (!crashReportBuilder.isEmpty() && crashReportBuilder.charAt(crashReportBuilder.length() - 1) == '\n') {
 			crashReportBuilder.deleteCharAt(crashReportBuilder.length() - 1);
 			trailingNewlineCount++;
 		}
-		if (crashReportBuilder.charAt(crashReportBuilder.length() - 1) == '\n') {
+		if (!crashReportBuilder.isEmpty() && crashReportBuilder.charAt(crashReportBuilder.length() - 1) == '\n') {
 			crashReportBuilder.deleteCharAt(crashReportBuilder.length() - 1);
 			trailingNewlineCount++;
 		}
